@@ -1,0 +1,200 @@
+@model List<OnlineShoppingApp.Models.Product>
+
+@{
+    ViewData["Title"] = "Products";
+    var isAdmin = ViewBag.IsAdmin ?? false;
+}
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="display-4">
+            <i class="fas fa-store"></i> Product Catalog
+        </h1>
+        <p class="lead">
+            @if (isAdmin)
+            {
+                <span class="badge bg-warning text-dark">Admin View - All Products</span>
+            }
+            else
+            {
+                <text>Your Products & Public Catalog</text>
+            }
+        </p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a asp-action="Create" class="btn btn-success btn-lg">
+            <i class="fas fa-plus-circle"></i> Add New Product
+        </a>
+    </div>
+</div>
+
+<!-- Category Filter -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-filter"></i> Filter by Category</h5>
+                <div class="btn-group flex-wrap" role="group">
+                    <a asp-action="Index" asp-route-category="" class="btn @(string.IsNullOrEmpty(ViewBag.SelectedCategory) ? "btn-primary" : "btn-outline-primary")">
+                        All Products
+                    </a>
+                    @foreach (var category in ViewBag.Categories)
+                    {
+                        <a asp-action="Index" asp-route-category="@category" class="btn @(ViewBag.SelectedCategory == category ? "btn-primary" : "btn-outline-primary")">
+                            @category
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Products Grid -->
+<div class="row">
+    @if (Model == null || !Model.Any())
+    {
+        <div class="col-md-12">
+            <div class="alert alert-info text-center py-5">
+                <i class="fas fa-info-circle fa-3x mb-3"></i>
+                <h4>No products available</h4>
+                <p>@(isAdmin ? "No products have been added yet." : "You haven't added any products yet.")</p>
+                <a asp-action="Create" class="btn btn-primary btn-lg mt-3">
+                    <i class="fas fa-plus-circle"></i> Add Your First Product
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        @foreach (var product in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm product-card">
+                    @if (product.UserId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)
+                    {
+                        <div class="position-absolute top-0 end-0 m-2">
+                            <span class="badge bg-success">Your Product</span>
+                        </div>
+                    }
+                    else if (product.UserId == null)
+                    {
+                        <div class="position-absolute top-0 end-0 m-2">
+                            <span class="badge bg-info">Public</span>
+                        </div>
+                    }
+                    else if (isAdmin)
+                    {
+                        <div class="position-absolute top-0 end-0 m-2">
+                            <span class="badge bg-secondary">User Product</span>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(product.ImageUrl))
+                    {
+                        <img src="@product.ImageUrl" class="card-img-top" alt="@product.Name" style="height: 200px; object-fit: cover;">
+                    }
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">@product.Name</h5>
+                        <p class="card-text text-muted small">@product.Description</p>
+
+                        @if (!string.IsNullOrEmpty(product.Category))
+                        {
+                            <span class="badge bg-secondary mb-2">@product.Category</span>
+                        }
+
+                        @if (isAdmin && product.User != null)
+                        {
+                            <p class="small text-muted mb-2">
+                                <i class="fas fa-user"></i> Added by: @product.User.FullName
+                            </p>
+                        }
+
+                        <div class="mt-auto">
+                            <div class="mb-2">
+                                @if (product.Discount > 0)
+                                {
+                                    <span class="text-decoration-line-through text-muted">$@product.Price.ToString("F2")</span>
+                                    <span class="h4 text-danger ms-2">$@product.DiscountedPrice.ToString("F2")</span>
+                                    <span class="badge bg-danger ms-2">@product.Discount% OFF</span>
+                                }
+                                else
+                                {
+                                    <span class="h4 text-primary">$@product.Price.ToString("F2")</span>
+                                }
+                            </div>
+
+                            <div class="d-flex justify-content-between gap-2">
+                                <a asp-action="Details" asp-route-id="@product.ProductId" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-info-circle"></i> Details
+                                </a>
+
+                                @if (product.UserId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value || isAdmin)
+                                {
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-action="Edit" asp-route-id="@product.ProductId" class="btn btn-warning" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal-@product.ProductId" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-inline">
+                                        <input type="hidden" name="productId" value="@product.ProductId" />
+                                        <input type="hidden" name="quantity" value="1" />
+                                        <button type="submit" class="btn btn-primary btn-sm">
+                                            <i class="fas fa-cart-plus"></i> Add to Cart
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delete Confirmation Modal -->
+            <div class="modal fade" id="deleteModal-@product.ProductId" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header bg-danger text-white">
+                            <h5 class="modal-title">
+                                <i class="fas fa-exclamation-triangle"></i> Confirm Delete
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Are you sure you want to delete <strong>@product.Name</strong>?</p>
+                            <p class="text-muted small">This action cannot be undone.</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <form asp-action="Delete" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@product.ProductId" />
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-trash"></i> Delete Product
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+@section Scripts {
+    <style>
+        .product-card {
+            transition: transform 0.2s;
+            position: relative;
+        }
+
+            .product-card:hover {
+                transform: translateY(-5px);
+            }
+    </style>
+}

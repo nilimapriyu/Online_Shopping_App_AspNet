@@ -1,0 +1,109 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h1 class="display-4">
+            <i class="fas fa-tachometer-alt"></i> Admin Dashboard
+        </h1>
+        <p class="lead">Welcome to the admin control panel</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0">Total Users</h6>
+                        <h2 class="mt-2">@ViewBag.TotalUsers</h2>
+                    </div>
+                    <i class="fas fa-users fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0">Total Products</h6>
+                        <h2 class="mt-2">@ViewBag.TotalProducts</h2>
+                    </div>
+                    <i class="fas fa-box fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0">Active Sessions</h6>
+                        <h2 class="mt-2">-</h2>
+                    </div>
+                    <i class="fas fa-shopping-cart fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0">Total Revenue</h6>
+                        <h2 class="mt-2">$0</h2>
+                    </div>
+                    <i class="fas fa-dollar-sign fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-line"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <a asp-controller="Product" asp-action="Index" class="btn btn-primary btn-block mb-2 w-100">
+                    <i class="fas fa-box"></i> View All Products
+                </a>
+                <a asp-controller="Admin" asp-action="AllCarts" class="btn btn-success btn-block mb-2 w-100">
+                    <i class="fas fa-shopping-cart"></i> View All Carts
+                </a>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline w-100">
+                    <button type="submit" class="btn btn-danger btn-block w-100">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> System Information</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Role:</strong> Administrator</p>
+                <p><strong>Access Level:</strong> Full Access</p>
+                <p><strong>Last Login:</strong> @DateTime.Now.ToString("MMM dd, yyyy hh:mm tt")</p>
+                <div class="alert alert-info mb-0">
+                    <i class="fas fa-shield-alt"></i> You have full access to all features and can view all user carts.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
